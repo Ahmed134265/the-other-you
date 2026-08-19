@@ -1,6 +1,1034 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Meet the person you could have become. Explore one possible alternate future based on a decision you're considering."><title>THE OTHER YOU — Meet the person you could have become.</title><style>
-:root{--bg:#07080c;--card:#10121a;--muted:#9ca3b1;--text:#f8fafc;--line:#252936;--a:#b79cff;--b:#63e7ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -100px,#312752 0,#07080c 60%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:820px;margin:auto;padding:24px 18px 70px}.brand{text-align:center;letter-spacing:.22em;font-size:12px;color:#d8d2ff;margin:12px 0 54px}.hero{text-align:center}.hero h1{font-size:clamp(46px,10vw,82px);line-height:.94;letter-spacing:-.055em;margin:0}.hero h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}.hero p{max-width:650px;margin:22px auto 28px;color:var(--muted);font-size:18px;line-height:1.6}.btn{appearance:none;border:0;border-radius:13px;padding:15px 21px;background:#fff;color:#08090d;font-weight:800;font-size:15px;cursor:pointer}.btn.alt{background:#171a23;color:#fff;border:1px solid var(--line)}.card{background:rgba(16,18,26,.92);border:1px solid var(--line);border-radius:22px;padding:25px;margin-top:30px;box-shadow:0 25px 90px #0007}.hidden{display:none}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:#aeb5c4}.progress{height:5px;background:#20232d;border-radius:99px;overflow:hidden;margin-bottom:25px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));transition:.25s}.q{font-size:30px;letter-spacing:-.03em;margin:9px 0 18px}label{display:block;font-size:13px;color:#c8ccd6;margin:16px 0 8px}input,textarea{width:100%;background:#090b10;border:1px solid var(--line);color:#fff;border-radius:12px;padding:14px;font-size:16px;outline:none}textarea{min-height:120px;resize:vertical}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.result{text-align:center}.result h2{font-size:48px;letter-spacing:-.05em;margin:8px 0 12px}.quote{font-size:20px;line-height:1.55;color:#d8dce5;max-width:670px;margin:0 auto 25px}.timeline{display:grid;gap:12px;text-align:left}.year{background:#0b0d12;border:1px solid var(--line);border-radius:16px;padding:18px}.year b{color:#cbbdff;font-size:12px;letter-spacing:.08em}.year h3{margin:7px 0;font-size:20px}.year p{margin:0;color:#aeb5c2;line-height:1.55}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;text-align:left}.box{border:1px solid var(--line);border-radius:16px;padding:16px;background:#0b0d12}.box b{display:block;margin-bottom:6px}.box span{color:#aeb5c2;line-height:1.5}.pay{margin-top:18px;text-align:left;background:linear-gradient(135deg,#17132a,#0c1720);border:1px solid #3c3455}.pay h3{font-size:25px;margin:5px 0}.pay p{color:#aeb5c2;line-height:1.5}.payrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.fine{font-size:12px;color:#737b8b;line-height:1.5;margin-top:18px}.loading{text-align:center;padding:30px}.orb{width:72px;height:72px;border-radius:50%;margin:0 auto 20px;background:radial-gradient(circle at 35% 30%,#fff,#b79cff 20%,#51468d 45%,#11131a 72%);animation:p 1.2s infinite alternate}@keyframes p{to{transform:scale(1.12);filter:brightness(1.3)}}footer{text-align:center;color:#697080;font-size:12px;margin-top:35px}a{color:#c8b9ff}@media(max-width:600px){.grid{grid-template-columns:1fr}.result h2{font-size:40px}.actions{flex-direction:column}.actions .btn{width:100%}}
-</style></head><body><main class="wrap"><div class="brand">THE OTHER YOU</div><section id="landing" class="hero"><h1>Meet the <span>person</span><br>you could have become.</h1><p>Explore one possible version of your life if you made a different choice. It is a speculative scenario—not a prediction.</p><button class="btn" onclick="start()">Create My Other You →</button><div class="fine">Built for the U.S. launch. No account required for the prototype.</div></section><section id="wizard" class="card hidden"><div class="progress"><i id="bar"></i></div><div id="step"></div></section><section id="loading" class="card hidden"><div class="loading"><div class="orb"></div><h2>Building your alternate timeline…</h2><p style="color:#9ca3b1">Connecting your decision, goals and constraints.</p></div></section><section id="result" class="card hidden"></section><footer><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer></main><script>
-const S={i:0,decision:'',age:'',situation:'',goal:'',fear:'',location:''};const steps=[['What decision are you considering?','decision','textarea','Example: Leave my job and start a business.'],['How old are you?','age','number','36'],['What is your current situation?','situation','textarea','Work, family, lifestyle, or anything that matters.'],['What do you want most?','goal','textarea','Freedom, money, creativity, travel, family time…'],['What are you afraid of losing?','fear','textarea','Security, status, time, money, relationships…'],['Where are you based?','location','text','City or state']];
-function esc(x){return String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}function start(){landing.classList.add('hidden');wizard.classList.remove('hidden');render()}function render(){let s=steps[S.i];bar.style.width=((S.i+1)/steps.length*100)+'%';step.innerHTML=`<div class="eyebrow">Step ${S.i+1} of ${steps.length}</div><div class="q">${s[0]}</div><label>Your answer</label>${s[2]=='textarea'?`<textarea id="ans" placeholder="${s[3]}"></textarea>`:`<input id="ans" type="${s[2]}" placeholder="${s[3]}">`}<div class="actions"><button class="btn alt" onclick="back()" ${S.i===0?'style="visibility:hidden"':''}>Back</button><button class="btn" onclick="next()">Continue →</button></div>`;ans.value=S[s[1]]||'';ans.focus()}function back(){if(S.i){S.i--;render()}}function next(){let s=steps[S.i],v=ans.value.trim();if(!v)return;S[s[1]]=v;if(S.i<steps.length-1){S.i++;render()}else generate()}function generate(){wizard.classList.add('hidden');loading.classList.remove('hidden');setTimeout(show,1300)}function show(){loading.classList.add('hidden');result.classList.remove('hidden');let d=esc(S.decision),g=esc(S.goal),f=esc(S.fear),l=esc(S.location);result.innerHTML=`<div class="result"><div class="eyebrow">Your speculative alternate timeline</div><h2>THE OTHER YOU</h2><p class="quote">“In this version, you made a different choice: <b>${d}</b>.”</p><div class="timeline"><article class="year"><b>2026 — THE SWITCH</b><h3>The first cost is uncertainty.</h3><p>You trade the familiar path for a new set of choices. Your advantage is what you already know; your risk is expecting certainty too quickly.</p></article><article class="year"><b>2028 — THE COMPOUNDING</b><h3>Your skills start connecting.</h3><p>The goal you named—${g}—becomes a filter for opportunities. Old routines fade and new skills begin to compound.</p></article><article class="year"><b>2031 — THE IDENTITY SHIFT</b><h3>You stop asking for permission.</h3><p>The decision matters less than the identity it creates. You have more evidence about what works for you and what you are willing to sacrifice.</p></article><article class="year"><b>2036 — THE OTHER YOU</b><h3>A different definition of success.</h3><p>From ${l}, this version of you looks back and realizes the change was not one guaranteed outcome—it was choosing a direction despite the fear of losing ${f}.</p></article></div><div class="grid"><div class="box"><b>What you may gain</b><span>Optionality · New skills · A different identity · New experiences</span></div><div class="box"><b>What you may sacrifice</b><span>Predictability · Comfort · Time · The guarantee that it works</span></div></div><div class="card pay"><div class="eyebrow">Premium</div><h3>See the full version of your Other You.</h3><p>Unlock the extended timeline, alternate outcomes, decision trade-offs and a shareable future card.</p><div class="payrow"><button class="btn" onclick="buy()">Unlock — $9.99</button><button class="btn alt" onclick="share()">Share</button></div><div class="fine">Payment is disabled in this prototype until a live Stripe Payment Link is connected.</div></div><div class="fine">Speculative entertainment only. This experience does not predict your actual future or provide financial, medical, legal, or relationship advice.</div></div>`}function buy(){alert('LIVE CHECKOUT PLACEHOLDER\nConnect the Stripe Payment Link in config.js before launch.')}function share(){let text='I just met the person I could have become. Try THE OTHER YOU.';if(navigator.share)navigator.share({title:'THE OTHER YOU',text,url:location.href});else navigator.clipboard?.writeText(text).then(()=>alert('Share text copied.'))}
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Meet the person you could have become. Explore one possible alternate future based on a decision you're considering.">
+<title>THE OTHER YOU — Meet the person you could have become.</title>
+
+<style>
+:root{
+--bg:#07080c;
+--card:#10121a;
+--muted:#9ca3b1;
+--text:#f8fafc;
+--line:#252936;
+--a:#b79cff;
+--b:#63e7ff
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:radial-gradient(900px 500px at 50% -100px,#312752 0,#07080c 60%);
+color:var(--text);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+
+.wrap{
+max-width:820px;
+margin:auto;
+padding:24px 18px 70px
+}
+
+.brand{
+text-align:center;
+letter-spacing:.22em;
+font-size:12px;
+color:#d8d2ff;
+margin:12px 0 54px
+}
+
+.hero{text-align:center}
+
+.hero h1{
+font-size:clamp(46px,10vw,82px);
+line-height:.94;
+letter-spacing:-.055em;
+margin:0
+}
+
+.hero h1 span{
+background:linear-gradient(90deg,var(--a),var(--b));
+-webkit-background-clip:text;
+color:transparent
+}
+
+.hero p{
+max-width:650px;
+margin:22px auto 28px;
+color:var(--muted);
+font-size:18px;
+line-height:1.6
+}
+
+.btn{
+appearance:none;
+border:0;
+border-radius:13px;
+padding:15px 21px;
+background:#fff;
+color:#08090d;
+font-weight:800;
+font-size:15px;
+cursor:pointer
+}
+
+.btn.alt{
+background:#171a23;
+color:#fff;
+border:1px solid var(--line)
+}
+
+.card{
+background:rgba(16,18,26,.92);
+border:1px solid var(--line);
+border-radius:22px;
+padding:25px;
+margin-top:30px;
+box-shadow:0 25px 90px #0007
+}
+
+.hidden{display:none}
+
+.eyebrow{
+text-transform:uppercase;
+letter-spacing:.16em;
+font-size:11px;
+color:#aeb5c4
+}
+
+.progress{
+height:5px;
+background:#20232d;
+border-radius:99px;
+overflow:hidden;
+margin-bottom:25px
+}
+
+.progress i{
+display:block;
+height:100%;
+background:linear-gradient(90deg,var(--a),var(--b));
+transition:.25s
+}
+
+.q{
+font-size:30px;
+letter-spacing:-.03em;
+margin:9px 0 18px
+}
+
+label{
+display:block;
+font-size:13px;
+color:#c8ccd6;
+margin:16px 0 8px
+}
+
+input,textarea{
+width:100%;
+background:#090b10;
+border:1px solid var(--line);
+color:#fff;
+border-radius:12px;
+padding:14px;
+font-size:16px;
+outline:none
+}
+
+textarea{
+min-height:120px;
+resize:vertical
+}
+
+.actions{
+display:flex;
+justify-content:space-between;
+gap:10px;
+margin-top:22px
+}
+
+.result{text-align:center}
+
+.result h2{
+font-size:48px;
+letter-spacing:-.05em;
+margin:8px 0 12px
+}
+
+.quote{
+font-size:20px;
+line-height:1.55;
+color:#d8dce5;
+max-width:670px;
+margin:0 auto 25px
+}
+
+.timeline{
+display:grid;
+gap:12px;
+text-align:left
+}
+
+.year{
+background:#0b0d12;
+border:1px solid var(--line);
+border-radius:16px;
+padding:18px
+}
+
+.year b{
+color:#cbbdff;
+font-size:12px;
+letter-spacing:.08em
+}
+
+.year h3{
+margin:7px 0;
+font-size:20px
+}
+
+.year p{
+margin:0;
+color:#aeb5c2;
+line-height:1.55
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:14px;
+text-align:left
+}
+
+.box{
+border:1px solid var(--line);
+border-radius:16px;
+padding:16px;
+background:#0b0d12
+}
+
+.box b{
+display:block;
+margin-bottom:6px
+}
+
+.box span{
+color:#aeb5c2;
+line-height:1.5
+}
+
+.pay{
+margin-top:18px;
+text-align:left;
+background:linear-gradient(135deg,#17132a,#0c1720);
+border:1px solid #3c3455
+}
+
+.pay h3{
+font-size:25px;
+margin:5px 0
+}
+
+.pay p{
+color:#aeb5c2;
+line-height:1.5
+}
+
+.payrow{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:16px
+}
+
+.fine{
+font-size:12px;
+color:#737b8b;
+line-height:1.5;
+margin-top:18px
+}
+
+.loading{
+text-align:center;
+padding:30px
+}
+
+.orb{
+width:72px;
+height:72px;
+border-radius:50%;
+margin:0 auto 20px;
+background:radial-gradient(circle at 35% 30%,#fff,#b79cff 20%,#51468d 45%,#11131a 72%);
+animation:p 1.2s infinite alternate
+}
+
+@keyframes p{
+to{
+transform:scale(1.12);
+filter:brightness(1.3)
+}
+}
+
+.error{
+color:#ffb4b4;
+background:#241216;
+border:1px solid #5b2730;
+border-radius:12px;
+padding:14px;
+text-align:left;
+margin-top:15px;
+white-space:pre-wrap
+}
+
+footer{
+text-align:center;
+color:#697080;
+font-size:12px;
+margin-top:35px
+}
+
+a{color:#c8b9ff}
+
+@media(max-width:600px){
+.grid{grid-template-columns:1fr}
+.result h2{font-size:40px}
+.actions{flex-direction:column}
+.actions .btn{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<main class="wrap">
+
+<div class="brand">THE OTHER YOU</div>
+
+<section id="landing" class="hero">
+
+<h1>
+Meet the <span>person</span><br>
+you could have become.
+</h1>
+
+<p>
+Explore one possible version of your life if you made a different choice.
+It is a speculative scenario—not a prediction.
+</p>
+
+<button class="btn" onclick="start()">
+Create My Other You →
+</button>
+
+<div class="fine">
+Built for the U.S. launch. No account required for the prototype.
+</div>
+
+</section>
+
+
+<section id="wizard" class="card hidden">
+
+<div class="progress">
+<i id="bar"></i>
+</div>
+
+<div id="step"></div>
+
+</section>
+
+
+<section id="loading" class="card hidden">
+
+<div class="loading">
+
+<div class="orb"></div>
+
+<h2>
+Building your alternate timeline…
+</h2>
+
+<p style="color:#9ca3b1">
+Connecting your decision, goals and constraints.
+</p>
+
+</div>
+
+</section>
+
+
+<section id="result" class="card hidden"></section>
+
+
+<footer>
+<a href="privacy.html">Privacy</a> ·
+<a href="terms.html">Terms</a>
+</footer>
+
+</main>
+
+
+<script>
+
+/* =================================================
+   THE OTHER YOU — SUPABASE CONNECTION
+   ================================================= */
+
+‏const SUPABASE_URL =
+"https://zksfoqiphtbpidcpubau.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_5z7cttPo38VkcfMhC_iLMg_xGMmcD4j
+";
+
+const FUNCTION_URL =
+SUPABASE_URL + "/functions/v1/generate-other-you";
+
+
+/* =================================================
+   USER DATA
+   ================================================= */
+
+const S={
+i:0,
+decision:"",
+age:"",
+situation:"",
+goal:"",
+fear:"",
+location:""
+};
+
+
+/* =================================================
+   QUESTIONS
+   ================================================= */
+
+const steps=[
+
+[
+"What decision are you considering?",
+"decision",
+"textarea",
+"Example: Leave my job and start a business."
+],
+
+[
+"How old are you?",
+"age",
+"number",
+"36"
+],
+
+[
+"What is your current situation?",
+"situation",
+"textarea",
+"Work, family, lifestyle, or anything that matters."
+],
+
+[
+"What do you want most?",
+"goal",
+"textarea",
+"Freedom, money, creativity, travel, family time…"
+],
+
+[
+"What are you afraid of losing?",
+"fear",
+"textarea",
+"Security, status, time, money, relationships…"
+],
+
+[
+"Where are you based?",
+"location",
+"text",
+"City or state"
+]
+
+];
+
+
+/* =================================================
+   ESCAPE HTML
+   ================================================= */
+
+function esc(x){
+
+return String(x).replace(/[&<>"']/g,function(m){
+
+return({
+
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+
+})[m];
+
+});
+
+}
+
+
+/* =================================================
+   START
+   ================================================= */
+
+function start(){
+
+document
+.getElementById("landing")
+.classList.add("hidden");
+
+document
+.getElementById("wizard")
+.classList.remove("hidden");
+
+render();
+
+}
+
+
+/* =================================================
+   RENDER QUESTION
+   ================================================= */
+
+function render(){
+
+const s=steps[S.i];
+
+document.getElementById("bar").style.width=
+((S.i+1)/steps.length*100)+"%";
+
+
+document.getElementById("step").innerHTML=
+
+`
+<div class="eyebrow">
+Step ${S.i+1} of ${steps.length}
+</div>
+
+<div class="q">
+${s[0]}
+</div>
+
+<label>Your answer</label>
+
+${
+s[2]=="textarea"
+
+?
+
+`<textarea id="ans" placeholder="${s[3]}"></textarea>`
+
+:
+
+`<input id="ans" type="${s[2]}" placeholder="${s[3]}">`
+}
+
+<div class="actions">
+
+<button
+class="btn alt"
+onclick="back()"
+${S.i===0?'style="visibility:hidden"':''}>
+Back
+</button>
+
+<button
+class="btn"
+onclick="next()">
+Continue →
+</button>
+
+</div>
+`;
+
+
+document.getElementById("ans").value=
+S[s[1]]||"";
+
+}
+
+
+/* =================================================
+   BACK
+   ================================================= */
+
+function back(){
+
+if(S.i){
+
+S.i--;
+
+render();
+
+}
+
+}
+
+
+/* =================================================
+   NEXT
+   ================================================= */
+
+function next(){
+
+const s=steps[S.i];
+
+const input=document.getElementById("ans");
+
+const value=input.value.trim();
+
+if(!value){
+
+input.focus();
+
+return;
+
+}
+
+S[s[1]]=value;
+
+
+if(S.i<steps.length-1){
+
+S.i++;
+
+render();
+
+}
+
+else{
+
+generate();
+
+}
+
+}
+
+
+/* =================================================
+   SEND TO SUPABASE
+   ================================================= */
+
+async function generate(){
+
+document
+.getElementById("wizard")
+.classList.add("hidden");
+
+document
+.getElementById("loading")
+.classList.remove("hidden");
+
+
+/* Check key */
+
+if(
+!SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
+){
+
+showError(
+"Supabase key is missing. Please add your Publishable Key to index.html."
+);
+
+return;
+
+}
+
+
+try{
+
+const response=await fetch(
+
+FUNCTION_URL,
+
+{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json",
+
+"apikey":SUPABASE_PUBLISHABLE_KEY
+
+},
+
+body:JSON.stringify({
+
+decision:S.decision,
+
+age:S.age,
+
+situation:S.situation,
+
+goal:S.goal,
+
+fear:S.fear,
+
+location:S.location
+
+})
+
+}
+
+);
+
+
+const text=await response.text();
+
+let data;
+
+try{
+
+data=JSON.parse(text);
+
+}
+
+catch{
+
+data={
+raw:text
+};
+
+}
+
+
+if(!response.ok){
+
+throw new Error(
+
+data.message ||
+data.error ||
+data.code ||
+text ||
+"Supabase function error."
+
+);
+
+}
+
+
+show(data);
+
+}
+
+catch(error){
+
+showError(
+
+"We couldn't build your alternate timeline yet.\n\n"+
+error.message
+
+);
+
+}
+
+}
+
+
+/* =================================================
+   ERROR
+   ================================================= */
+
+function showError(message){
+
+document
+.getElementById("loading")
+.classList.add("hidden");
+
+const result=
+document.getElementById("result");
+
+result.classList.remove("hidden");
+
+
+result.innerHTML=
+
+`
+<div class="result">
+
+<div class="eyebrow">
+Something went wrong
+</div>
+
+<h2>
+Almost there.
+</h2>
+
+<div class="error">
+${esc(message)}
+</div>
+
+<div style="margin-top:18px">
+
+<button
+class="btn"
+onclick="location.reload()">
+Try again
+</button>
+
+</div>
+
+</div>
+`;
+
+}
+
+
+/* =================================================
+   DISPLAY AI RESULT
+   ================================================= */
+
+function show(data){
+
+document
+.getElementById("loading")
+.classList.add("hidden");
+
+const result=
+document.getElementById("result");
+
+result.classList.remove("hidden");
+
+
+const title=
+data.title ||
+"THE OTHER YOU";
+
+
+const opening=
+data.opening ||
+data.intro ||
+data.message ||
+"You made a different choice. Now imagine where that path could lead.";
+
+
+let timeline=
+Array.isArray(data.timeline)
+?data.timeline
+:[];
+
+
+if(!timeline.length && data.raw){
+
+timeline=[
+
+{
+period:"YOUR ALTERNATE FUTURE",
+title:"The path begins",
+text:data.raw
+}
+
+];
+
+}
+
+
+const gains=
+Array.isArray(data.gains)
+?data.gains.join(" · ")
+:"New possibilities · New skills · New experiences";
+
+
+const sacrifices=
+Array.isArray(data.sacrifices)
+?data.sacrifices.join(" · ")
+:"Comfort · Predictability · Certainty";
+
+
+result.innerHTML=
+
+`
+<div class="result">
+
+<div class="eyebrow">
+Your speculative alternate timeline
+</div>
+
+<h2>
+${esc(title)}
+</h2>
+
+<p class="quote">
+${esc(opening)}
+</p>
+
+<div class="timeline">
+
+${
+timeline.map(function(t){
+
+return`
+
+<article class="year">
+
+<b>
+${esc(t.period||t.year||"YOUR NEXT CHAPTER")}
+</b>
+
+<h3>
+${esc(t.title||"A different path")}
+</h3>
+
+<p>
+${esc(t.text||t.description||"")}
+</p>
+
+</article>
+
+`;
+
+}).join("")
+
+}
+
+</div>
+
+
+<div class="grid">
+
+<div class="box">
+
+<b>
+What you may gain
+</b>
+
+<span>
+${esc(gains)}
+</span>
+
+</div>
+
+
+<div class="box">
+
+<b>
+What you may sacrifice
+</b>
+
+<span>
+${esc(sacrifices)}
+</span>
+
+</div>
+
+</div>
+
+
+<div class="card pay">
+
+<div class="eyebrow">
+Premium
+</div>
+
+<h3>
+See the full version of your Other You.
+</h3>
+
+<p>
+Unlock the extended timeline, alternate outcomes,
+decision trade-offs and a shareable future card.
+</p>
+
+<div class="payrow">
+
+<button
+class="btn"
+onclick="buy()">
+Unlock — $9.99
+</button>
+
+<button
+class="btn alt"
+onclick="share()">
+Share
+</button>
+
+</div>
+
+<div class="fine">
+Payment will be connected before the U.S. launch.
+</div>
+
+</div>
+
+
+<div class="fine">
+
+Speculative entertainment only.
+This experience does not predict your actual future
+or provide financial, medical, legal, or relationship advice.
+
+</div>
+
+</div>
+`;
+
+}
+
+
+/* =================================================
+   PAYMENT — TEMPORARY
+   ================================================= */
+
+function buy(){
+
+alert(
+"Premium checkout will be connected next."
+);
+
+}
+
+
+/* =================================================
+   SHARE
+   ================================================= */
+
+function share(){
+
+const text=
+"I just met the person I could have become. Try THE OTHER YOU.";
+
+if(navigator.share){
+
+navigator.share({
+
+title:"THE OTHER YOU",
+
+text:text,
+
+url:location.href
+
+});
+
+}
+
+else{
+
+navigator.clipboard
+?.writeText(text)
+.then(function(){
+
+alert("Share text copied.");
+
+});
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
